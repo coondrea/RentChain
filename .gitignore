@@ -1,0 +1,23 @@
+# Dependențe
+node_modules/
+
+# Hardhat
+artifacts/
+cache/
+typechain-types/
+coverage/
+coverage.json
+
+# Secrete
+.env
+.env.*
+
+# Build front-end
+dist/
+build/
+
+# Sistem și editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
