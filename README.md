@@ -1,0 +1,57 @@
+# RentChain
+
+Platformă descentralizată de închiriere NFT cu ERC-4907.
+
+## Descriere
+
+RentChain este o aplicație web3 care permite proprietarilor de NFT-uri să le închirieze altor utilizatori, fără să le piardă niciodată controlul asupra lor. Proiectul se bazează pe standardul **ERC-4907**, care adaugă unui NFT un rol temporar de „user", cu dată de expirare. După expirare, dreptul de utilizare se încheie automat, fără ca chiriașul să returneze ceva și fără garanții sau intermediari.
+
+### Problema rezolvată
+
+Închirierea clasică a unui NFT cere trimiterea lui către chiriaș și încredere că va fi returnat, sau o garanție blocată. Un NFT ERC-4907 rămâne în wallet-ul proprietarului, iar chiriașul primește doar dreptul de utilizare pe o perioadă limitată. Contractul inteligent stabilește plata, termenul și rambursarea.
+
+## Funcționalități
+
+- **Listare pentru închiriere:** proprietarul stabilește prețul pe zi și durata maximă.
+- **Închiriere:** chiriașul plătește în ETH și primește rolul de user până la o dată stabilită.
+- **Expirare automată:** la finalul perioadei, rolul de user dispare, fără nicio acțiune.
+- **Renunțare anticipată:** chiriașul poate încheia mai devreme și primește înapoi timpul rămas, calculat pro-rata.
+- **Încasări prin Withdrawal Pattern:** proprietarul își retrage banii printr-o funcție separată, nu prin transfer direct.
+- **Taxă de platformă:** un procent din fiecare închiriere merge către platformă, retras tot prin Withdrawal Pattern.
+
+## Arhitectura contractelor
+
+- `RentableNFT`: NFT ERC-4907, construit peste ERC-721 din OpenZeppelin.
+- `RentalMarket`: logica de listare, plată, renunțare și retragere.
+- `RentMath`: librărie cu funcții `pure` pentru calculul prețului, rambursării și taxei.
+- `IRentable`: interfață comună, implementată prin moștenire.
+
+## Aplicația web
+
+Front-end React cu **ethers.js** și MetaMask:
+
+- conectare la wallet, afișarea adresei și a balanței;
+- inițierea tranzacțiilor (listare, închiriere, renunțare, retragere);
+- ascultarea evenimentelor (Observer Pattern) pentru actualizări live;
+- estimarea costului de gaz și fixarea unei limite;
+- tratarea stării tranzacțiilor și a erorilor.
+
+## Tehnologii
+
+Solidity, Hardhat, OpenZeppelin, Chai (teste), React, ethers.js, MetaMask, rețea locală Hardhat și testnet Sepolia.
+
+## Cerințe acoperite
+
+**Partea 1: smart-contracte**
+
+- Obligatorii: mappings și address, events, modifiers, toate tipurile de funcții, transfer ETH, interacțiune între contracte, deploy local și pe Sepolia.
+- Opționale: standard ERC (4907), librării (OpenZeppelin, `RentMath`), OOP și pattern-uri (interfață, moștenire, Withdrawal Pattern), teste Hardhat.
+
+**Partea 2: aplicație web3**
+
+- Obligatorii: conectare cu ethers.js, afișarea contului și a balanței, tranzacții prin clase ethers.
+- Opționale: tratarea events, analiza gas-cost, controlul stării tranzacțiilor.
+
+## Stadiu
+
+În lucru.
