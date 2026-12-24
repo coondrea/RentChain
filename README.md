@@ -62,6 +62,24 @@ npm run compile
 npm test
 ```
 
+### Deploy pe rețeaua locală
+
+Într-un terminal pornești rețeaua și o lași deschisă. Comanda afișează conturile de test și cheile lor.
+
+```bash
+npm run node
+```
+
+În alt terminal publici contractele:
+
+```bash
+npm run deploy:local
+```
+
+Scriptul creează patru NFT-uri demo, listează trei dintre ele și salvează adresele în `deployments/localhost.json`. Contul 0 încasează taxa platformei, iar contul 1 deține NFT-urile.
+
+Cheile conturilor de test sunt publice: se folosesc doar local, niciodată cu bani reali.
+
 ## Stadiu
 
 În lucru.
@@ -69,6 +87,6 @@ npm test
 - [x] Configurare Hardhat și OpenZeppelin
 - [x] `RentableNFT` (ERC-4907) cu teste. Cât timp un NFT are un user activ, doar cel care l-a setat îl poate schimba, iar NFT-ul nu poate fi transferat.
 - [x] `RentalMarket`, `RentMath` și `IRentable` cu teste
-- [ ] Script de deploy
+- [x] Script de deploy cu NFT-uri demo
 - [ ] Aplicația web
 - [ ] Deploy pe Sepolia
