@@ -52,6 +52,16 @@ Solidity, Hardhat, OpenZeppelin, Chai (teste), React, ethers.js, MetaMask, rețe
 - Obligatorii: conectare cu ethers.js, afișarea contului și a balanței, tranzacții prin clase ethers.
 - Opționale: tratarea events, analiza gas-cost, controlul stării tranzacțiilor.
 
+## Rulare locală
+
+Este necesar Node.js 22.10 sau mai nou.
+
+```bash
+npm install
+npm run compile
+npm test
+```
+
 ## Stadiu
 
-În lucru.
+În lucru. Proiectul Hardhat este configurat, iar contractele urmează.
