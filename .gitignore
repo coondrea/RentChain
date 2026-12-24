@@ -6,6 +6,7 @@ artifacts/
 cache/
 typechain-types/
 types/
+deployments/localhost.json
 coverage/
 coverage.json
 

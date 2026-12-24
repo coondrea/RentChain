@@ -6,7 +6,9 @@
   "description": "Platformă descentralizată de închiriere NFT cu ERC-4907",
   "scripts": {
     "compile": "hardhat build",
-    "test": "hardhat test"
+    "test": "hardhat test",
+    "node": "hardhat node",
+    "deploy:local": "hardhat run scripts/deploy.js --network localhost"
   },
   "devDependencies": {
     "@nomicfoundation/hardhat-toolbox-mocha-ethers": "^4.0.0",
