@@ -30,15 +30,28 @@ export default function ItemRow({ item, account, now, busy, nft, market, run }) 
   async function list(event) {
     event.preventDefault();
     if (!approved) {
-      const ok = await run("Aprobare piață", () => nft.approve(market.target, tokenId));
+      const ok = await run("Aprobare piață", () => ({
+        contract: nft,
+        method: "approve",
+        args: [market.target, tokenId],
+      }));
       if (!ok) return;
     }
-    await run("Listare", () => market.list(tokenId, parseEther(price), BigInt(maxDays)));
+    await run("Listare", () => ({
+      contract: market,
+      method: "list",
+      args: [tokenId, parseEther(price), BigInt(maxDays)],
+    }));
   }
 
   function rent(event) {
     event.preventDefault();
-    run("Închiriere", () => market.rent(tokenId, BigInt(days), { value: total }));
+    run("Închiriere", () => ({
+      contract: market,
+      method: "rent",
+      args: [tokenId, BigInt(days)],
+      value: total,
+    }));
   }
 
   return (
@@ -72,7 +85,9 @@ export default function ItemRow({ item, account, now, busy, nft, market, run }) 
         {isUser && (
           <button
             disabled={busy}
-            onClick={() => run(`Folosire ${name}`, () => nft.useItem(tokenId))}
+            onClick={() =>
+              run(`Folosire ${name}`, () => ({ contract: nft, method: "useItem", args: [tokenId] }))
+            }
           >
             Folosește obiectul
           </button>
@@ -83,7 +98,9 @@ export default function ItemRow({ item, account, now, busy, nft, market, run }) 
             <button
               className="secondary"
               disabled={busy}
-              onClick={() => run("Renunțare", () => market.endRental(tokenId))}
+              onClick={() =>
+                run("Renunțare", () => ({ contract: market, method: "endRental", args: [tokenId] }))
+              }
             >
               Renunță la închiriere
             </button>
@@ -95,7 +112,9 @@ export default function ItemRow({ item, account, now, busy, nft, market, run }) 
           <button
             className="secondary"
             disabled={busy}
-            onClick={() => run("Decontare", () => market.settle(tokenId))}
+            onClick={() =>
+                run("Decontare", () => ({ contract: market, method: "settle", args: [tokenId] }))
+              }
           >
             Decontează
           </button>
@@ -150,7 +169,9 @@ export default function ItemRow({ item, account, now, busy, nft, market, run }) 
           <button
             className="link"
             disabled={busy}
-            onClick={() => run("Retragere ofertă", () => market.unlist(tokenId))}
+            onClick={() =>
+                run("Retragere ofertă", () => ({ contract: market, method: "unlist", args: [tokenId] }))
+              }
           >
             Retrage oferta
           </button>

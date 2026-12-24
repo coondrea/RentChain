@@ -176,6 +176,79 @@ form {
   max-width: 24rem;
 }
 
+.hash {
+  display: block;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.notice-info {
+  border-left-color: var(--line);
+}
+
+dialog {
+  width: min(26rem, calc(100vw - 2rem));
+  padding: 1.5rem;
+  border: 0;
+  border-top: 6px solid var(--action);
+  border-radius: 6px;
+  color: var(--ink);
+}
+
+dialog::backdrop {
+  background: rgb(22 34 63 / 0.55);
+}
+
+dialog h2 {
+  margin: 0 0 1rem;
+}
+
+dialog dl {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.35rem 1rem;
+  margin: 0 0 1rem;
+}
+
+dialog dt {
+  color: var(--muted);
+}
+
+dialog dd {
+  margin: 0;
+  text-align: right;
+  font-weight: 600;
+}
+
+dialog label {
+  width: 100%;
+}
+
+.dialog-buttons {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+.warning {
+  color: var(--error);
+}
+
+.activity {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.activity li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  justify-content: space-between;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--line);
+}
+
 .muted {
   color: var(--muted);
 }

@@ -1,38 +1,46 @@
 import { useCallback, useEffect, useState } from "react";
 import { describeError } from "./errors.js";
+import { subscribeToEvents } from "./events.js";
 import { formatEth, shortAddress } from "./format.js";
+import GasDialog from "./GasDialog.jsx";
 import ItemRow from "./ItemRow.jsx";
+import { useTransactions } from "./useTransactions.js";
 import { connectWallet, loadData, networkName, switchToLocalNetwork } from "./web3.js";
 
 export default function App() {
   const [session, setSession] = useState(null);
   const [data, setData] = useState(null);
-  const [notice, setNotice] = useState(null); // { kind, text }
-  const [busy, setBusy] = useState(false);
+  const [activity, setActivity] = useState([]); // evenimentele primite live
   const [clock, setClock] = useState(() => Math.floor(Date.now() / 1000));
   const [itemName, setItemName] = useState("");
 
-  const connect = useCallback(async (prompt) => {
-    if (!window.ethereum) {
-      if (prompt) setNotice({ kind: "error", text: "Instalează MetaMask ca să te conectezi." });
-      return;
-    }
-    try {
-      setData(null);
-      setSession(await connectWallet({ prompt }));
-    } catch (error) {
-      setNotice({ kind: "error", text: describeError(error) });
-    }
-  }, []);
-
   const refresh = useCallback(async () => {
     if (!session) return;
+    setClock(Math.floor(Date.now() / 1000));
     try {
       setData(await loadData(session));
     } catch (error) {
       setNotice({ kind: "error", text: `Datele nu au putut fi citite. ${describeError(error)}` });
     }
   }, [session]);
+
+  const { run, busy, notice, setNotice, review } = useTransactions(session, refresh);
+
+  const connect = useCallback(
+    async (prompt) => {
+      if (!window.ethereum) {
+        if (prompt) setNotice({ kind: "error", text: "Instalează MetaMask ca să te conectezi." });
+        return;
+      }
+      try {
+        setData(null);
+        setSession(await connectWallet({ prompt }));
+      } catch (error) {
+        setNotice({ kind: "error", text: describeError(error) });
+      }
+    },
+    [setNotice],
+  );
 
   // Reconectare tăcută dacă site-ul are deja acces la portofel.
   useEffect(() => {
@@ -52,41 +60,39 @@ export default function App() {
       window.ethereum.removeListener("accountsChanged", reload);
       window.ethereum.removeListener("chainChanged", reload);
     };
-  }, [session, connect]);
+  }, [session, connect, setNotice]);
 
   useEffect(() => {
     refresh();
-    const timer = setInterval(() => {
-      setClock(Math.floor(Date.now() / 1000));
-      refresh();
-    }, 15000);
+    const timer = setInterval(refresh, 15000);
     return () => clearInterval(timer);
   }, [refresh]);
 
-  /** Trimite o tranzacție și arată în ce stare este. Întoarce `true` dacă a reușit. */
-  async function run(label, send) {
-    setBusy(true);
-    try {
-      setNotice({ kind: "wallet", text: `${label}: confirmă în portofel.` });
-      const tx = await send();
-      setNotice({ kind: "pending", text: `${label}: se așteaptă confirmarea.` });
-      await tx.wait();
-      setNotice({ kind: "done", text: `${label}: confirmat.` });
-      return true;
-    } catch (error) {
-      const reason = describeError(error, [session.market, session.nft]);
-      setNotice({ kind: "error", text: `${label}: ${reason}` });
-      return false;
-    } finally {
-      setClock(Math.floor(Date.now() / 1000));
-      await refresh();
-      setBusy(false);
-    }
-  }
+  // Evenimentele din contracte, inclusiv cele produse de alți utilizatori.
+  useEffect(() => {
+    if (!session?.market) return;
+    let timer;
+    const unsubscribe = subscribeToEvents(session, (entry) => {
+      setActivity((list) =>
+        list.some((item) => item.key === entry.key) ? list : [entry, ...list].slice(0, 10),
+      );
+      // O tranzacție poate emite mai multe evenimente: citim datele o singură dată.
+      clearTimeout(timer);
+      timer = setTimeout(refresh, 300);
+    });
+    return () => {
+      clearTimeout(timer);
+      unsubscribe();
+    };
+  }, [session, refresh]);
 
   async function mint(event) {
     event.preventDefault();
-    const ok = await run("Creare NFT", () => session.nft.mint(itemName.trim()));
+    const ok = await run("Creare NFT", () => ({
+      contract: session.nft,
+      method: "mint",
+      args: [itemName.trim()],
+    }));
     if (ok) setItemName("");
   }
 
@@ -133,7 +139,12 @@ export default function App() {
                 {data?.pending > 0n && (
                   <button
                     disabled={busy}
-                    onClick={() => run("Retragere bani", () => session.market.withdraw())}
+                    onClick={() =>
+                      run("Retragere bani", () => ({
+                        contract: session.market,
+                        method: "withdraw",
+                      }))
+                    }
                   >
                     Retrage
                   </button>
@@ -147,8 +158,22 @@ export default function App() {
       {notice && (
         <p className={`notice notice-${notice.kind}`} role="status">
           {notice.text}
+          {notice.hash && (
+            <span className="hash">
+              Tranzacția{" "}
+              {session?.chainId === 11155111 ? (
+                <a href={`https://sepolia.etherscan.io/tx/${notice.hash}`} target="_blank" rel="noreferrer">
+                  {notice.hash}
+                </a>
+              ) : (
+                <code>{notice.hash}</code>
+              )}
+            </span>
+          )}
         </p>
       )}
+
+      {review && <GasDialog review={review} />}
 
       {session && !session.market && (
         <section className="empty">
@@ -194,6 +219,22 @@ export default function App() {
               />
             ))}
           </ul>
+
+          <h2>Activitate live</h2>
+          {activity.length === 0 ? (
+            <p className="muted">Evenimentele din contracte apar aici pe măsură ce se întâmplă.</p>
+          ) : (
+            <ul className="activity" aria-live="polite">
+              {activity.map((entry) => (
+                <li key={entry.key}>
+                  <span>{entry.text}</span>
+                  <span className="muted">
+                    {entry.name}, blocul {entry.block}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
         </main>
       )}
     </div>

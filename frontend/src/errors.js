@@ -23,6 +23,12 @@ export function describeError(error, contracts = []) {
   }
   if (error.code === "INSUFFICIENT_FUNDS") return "Nu ai destul ETH pentru tranzacție.";
   if (error.code === "INVALID_ARGUMENT") return "Valoare nevalidă. Verifică ce ai scris.";
+  if (error.code === "TRANSACTION_REPLACED") return "Tranzacția a fost anulată din portofel.";
+
+  const details = [error.message, error.error?.message, error.info?.error?.message].join(" ");
+  if (/out of gas|ran out of gas|requires at least|intrinsic gas too low/i.test(details)) {
+    return "Limita de gaz e prea mică pentru această tranzacție.";
+  }
 
   // Erorile custom vin ca date binare; le decodăm cu ABI-ul contractelor.
   if (typeof error.data === "string") {
@@ -31,5 +37,6 @@ export function describeError(error, contracts = []) {
       if (parsed) return CONTRACT_ERRORS[parsed.name] ?? parsed.name;
     }
   }
+  if (error.receipt?.status === 0) return "Tranzacția a intrat într-un bloc, dar a eșuat.";
   return error.shortMessage ?? error.message;
 }

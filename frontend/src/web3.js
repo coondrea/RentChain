@@ -20,6 +20,7 @@ export const networkName = (chainId) => NETWORK_NAMES[chainId] ?? `rețeaua ${ch
 /** Conectează portofelul. Cu `prompt: false` nu deschide fereastra MetaMask. */
 export async function connectWallet({ prompt }) {
   const provider = new BrowserProvider(window.ethereum, "any", { cacheTimeout: -1 });
+  provider.pollingInterval = 2000; // cât de des verificăm dacă au apărut evenimente
   const accounts = await provider.send(prompt ? "eth_requestAccounts" : "eth_accounts", []);
   if (accounts.length === 0) return null;
 
