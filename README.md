@@ -80,6 +80,21 @@ Scriptul creează patru NFT-uri demo, listează trei dintre ele și salvează ad
 
 Cheile conturilor de test sunt publice: se folosesc doar local, niciodată cu bani reali.
 
+### Pornirea aplicației web
+
+Cu rețeaua pornită și contractele publicate, într-un al treilea terminal:
+
+```bash
+npm --prefix frontend install
+npm run web
+```
+
+Deschizi `http://localhost:5173` într-un browser cu MetaMask.
+
+1. Apeși „Conectează portofelul”. Dacă ești pe altă rețea, apeși „Treci pe rețeaua locală”.
+2. Imporți în MetaMask două conturi de test, cu cheile afișate de `npm run node`: contul 1 (proprietar) și contul 2 (chiriaș).
+3. Dacă repornești rețeaua, rulezi din nou deploy-ul și ștergi în MetaMask datele de activitate ale conturilor de test (Setări, Avansat).
+
 ## Stadiu
 
 În lucru.
@@ -88,5 +103,6 @@ Cheile conturilor de test sunt publice: se folosesc doar local, niciodată cu ba
 - [x] `RentableNFT` (ERC-4907) cu teste. Cât timp un NFT are un user activ, doar cel care l-a setat îl poate schimba, iar NFT-ul nu poate fi transferat.
 - [x] `RentalMarket`, `RentMath` și `IRentable` cu teste
 - [x] Script de deploy cu NFT-uri demo
-- [ ] Aplicația web
+- [x] Aplicația web: conectare, sold, tranzacții și mesaje de eroare
+- [ ] Evenimente live și estimarea gazului
 - [ ] Deploy pe Sepolia
