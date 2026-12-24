@@ -15,7 +15,7 @@ RentChain este o aplicație web3 care permite proprietarilor de NFT-uri să le �
 - **Listare pentru închiriere:** proprietarul stabilește prețul pe zi și durata maximă.
 - **Închiriere:** chiriașul plătește în ETH și primește rolul de user până la o dată stabilită.
 - **Expirare automată:** la finalul perioadei, rolul de user dispare, fără nicio acțiune.
-- **Renunțare anticipată:** chiriașul poate încheia mai devreme și primește înapoi timpul rămas, calculat pro-rata.
+- **Renunțare anticipată:** chiriașul poate încheia mai devreme și primește înapoi timpul rămas, calculat pro-rata. Se taxează cel puțin o oră.
 - **Încasări prin Withdrawal Pattern:** proprietarul își retrage banii printr-o funcție separată, nu prin transfer direct.
 - **Taxă de platformă:** un procent din fiecare închiriere merge către platformă, retras tot prin Withdrawal Pattern.
 
@@ -68,7 +68,7 @@ npm test
 
 - [x] Configurare Hardhat și OpenZeppelin
 - [x] `RentableNFT` (ERC-4907) cu teste. Cât timp un NFT are un user activ, doar cel care l-a setat îl poate schimba, iar NFT-ul nu poate fi transferat.
-- [ ] `RentalMarket`, `RentMath` și `IRentable`
+- [x] `RentalMarket`, `RentMath` și `IRentable` cu teste
 - [ ] Script de deploy
 - [ ] Aplicația web
 - [ ] Deploy pe Sepolia
