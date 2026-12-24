@@ -64,4 +64,11 @@ npm test
 
 ## Stadiu
 
-În lucru. Proiectul Hardhat este configurat, iar contractele urmează.
+În lucru.
+
+- [x] Configurare Hardhat și OpenZeppelin
+- [x] `RentableNFT` (ERC-4907) cu teste. Cât timp un NFT are un user activ, doar cel care l-a setat îl poate schimba, iar NFT-ul nu poate fi transferat.
+- [ ] `RentalMarket`, `RentMath` și `IRentable`
+- [ ] Script de deploy
+- [ ] Aplicația web
+- [ ] Deploy pe Sepolia
