@@ -1,0 +1,21 @@
+{
+  "name": "rentchain",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Platformă descentralizată de închiriere NFT cu ERC-4907",
+  "scripts": {
+    "compile": "hardhat build",
+    "test": "hardhat test"
+  },
+  "devDependencies": {
+    "@nomicfoundation/hardhat-toolbox-mocha-ethers": "^4.0.0",
+    "chai": "^6.3.0",
+    "ethers": "^6.18.0",
+    "hardhat": "^3.25.0",
+    "mocha": "^12.0.3"
+  },
+  "dependencies": {
+    "@openzeppelin/contracts": "^5.6.1"
+  }
+}
