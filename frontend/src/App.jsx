@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { describeError } from "./errors.js";
 import { subscribeToEvents } from "./events.js";
 import { formatEth, shortAddress } from "./format.js";
@@ -14,12 +14,22 @@ export default function App() {
   const [clock, setClock] = useState(() => Math.floor(Date.now() / 1000));
   const [itemName, setItemName] = useState("");
 
+  // Răspunsurile întârziate, cerute pentru un cont anterior, sunt ignorate.
+  const currentSession = useRef(null);
+  const lastConnect = useRef(0);
+
+  useEffect(() => {
+    currentSession.current = session;
+  }, [session]);
+
   const refresh = useCallback(async () => {
     if (!session) return;
     setClock(Math.floor(Date.now() / 1000));
     try {
-      setData(await loadData(session));
+      const loaded = await loadData(session);
+      if (currentSession.current === session) setData(loaded);
     } catch (error) {
+      if (currentSession.current !== session) return;
       setNotice({ kind: "error", text: `Datele nu au putut fi citite. ${describeError(error)}` });
     }
   }, [session]);
@@ -32,9 +42,11 @@ export default function App() {
         if (prompt) setNotice({ kind: "error", text: "Instalează MetaMask ca să te conectezi." });
         return;
       }
+      const attempt = ++lastConnect.current;
       try {
         setData(null);
-        setSession(await connectWallet({ prompt }));
+        const connected = await connectWallet({ prompt });
+        if (attempt === lastConnect.current) setSession(connected);
       } catch (error) {
         setNotice({ kind: "error", text: describeError(error) });
       }

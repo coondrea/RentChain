@@ -1,5 +1,5 @@
 // Ciclul unei tranzacții: estimare gaz → confirmare → trimitere → rezultat.
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { describeError } from "./errors.js";
 import { formatEth } from "./format.js";
 
@@ -8,19 +8,27 @@ export function useTransactions(session, onDone) {
   const [review, setReview] = useState(null); // tranzacția care așteaptă confirmarea
   const [busy, setBusy] = useState(false);
 
-  // Dacă se schimbă contul sau rețeaua, renunțăm la tranzacția neconfirmată.
-  useEffect(() => () => review?.resolve(null), [session]); // eslint-disable-line
+  const currentSession = useRef(session);
+  const cancelReview = useRef(null);
+
+  // Dacă se schimbă contul sau rețeaua, renunțăm la tranzacția neconfirmată,
+  // altfel ar pleca de pe contul vechi.
+  useEffect(() => {
+    currentSession.current = session;
+    cancelReview.current?.();
+  }, [session]);
 
   /** Cere confirmarea utilizatorului. Întoarce limita de gaz aleasă sau `null`. */
   function askForGasLimit(details) {
+    if (currentSession.current !== session) return null; // cont schimbat în timpul estimării
     return new Promise((resolve) => {
-      setReview({
-        ...details,
-        resolve: (gasLimit) => {
-          setReview(null);
-          resolve(gasLimit);
-        },
-      });
+      const finish = (gasLimit) => {
+        cancelReview.current = null;
+        setReview(null);
+        resolve(gasLimit);
+      };
+      cancelReview.current = () => finish(null);
+      setReview({ ...details, resolve: finish });
     });
   }
 
@@ -45,7 +53,7 @@ export function useTransactions(session, onDone) {
       setNotice(null);
       const gasLimit = await askForGasLimit({ label, estimate, gasPrice, value });
       if (gasLimit === null) {
-        setNotice({ kind: "info", text: `${label}: ai renunțat înainte de trimitere.` });
+        setNotice({ kind: "info", text: `${label}: anulată înainte de trimitere.` });
         return false;
       }
 
