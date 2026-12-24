@@ -1,0 +1,161 @@
+import { parseEther } from "ethers";
+import { useState } from "react";
+import { formatDuration, formatEth, shortAddress } from "./format.js";
+
+/** Un NFT: cine îl are, în ce stare e și ce poate face contul curent cu el. */
+export default function ItemRow({ item, account, now, busy, nft, market, run }) {
+  const { tokenId, name, owner, user, offer, rental, refund, approved, userExpires } = item;
+  const isOwner = owner === account;
+  const isUser = user === account;
+  const isRenter = rental?.renter === account && user !== null;
+  const rentalExpired = rental !== null && now > rental.end;
+
+  const [days, setDays] = useState("1");
+  const [price, setPrice] = useState("0.01");
+  const [maxDays, setMaxDays] = useState("7");
+
+  const validDays = offer && /^\d+$/.test(days) && +days >= 1 && +days <= offer.maxDays;
+  const total = validDays ? offer.pricePerDay * BigInt(days) : null;
+
+  let state = "idle";
+  let status = offer ? "Disponibil" : "Nelistat";
+  if (user) {
+    state = "rented";
+    const who = isUser ? "tine" : shortAddress(user);
+    status = `Folosit de ${who}, încă ${formatDuration(userExpires - now)}`;
+  } else if (rentalExpired) {
+    status = "Închiriere expirată, de decontat";
+  }
+
+  async function list(event) {
+    event.preventDefault();
+    if (!approved) {
+      const ok = await run("Aprobare piață", () => nft.approve(market.target, tokenId));
+      if (!ok) return;
+    }
+    await run("Listare", () => market.list(tokenId, parseEther(price), BigInt(maxDays)));
+  }
+
+  function rent(event) {
+    event.preventDefault();
+    run("Închiriere", () => market.rent(tokenId, BigInt(days), { value: total }));
+  }
+
+  return (
+    <li className={`item item-${state}`}>
+      <div className="item-main">
+        <h3>
+          {name} <span className="token-id">#{String(tokenId)}</span>
+        </h3>
+        <p className="muted" title={owner}>
+          Proprietar: {isOwner ? "tu" : shortAddress(owner)}
+        </p>
+        {offer && (
+          <p>
+            {formatEth(offer.pricePerDay)} pe zi, maximum {offer.maxDays} zile
+          </p>
+        )}
+      </div>
+
+      <div className="item-status">
+        <p className="status-text">{status}</p>
+        {rental && user && (
+          <progress
+            max={rental.end - rental.start}
+            value={Math.min(now - rental.start, rental.end - rental.start)}
+            aria-label={`Timp scurs din închirierea obiectului ${name}`}
+          />
+        )}
+      </div>
+
+      <div className="item-actions">
+        {isUser && (
+          <button
+            disabled={busy}
+            onClick={() => run(`Folosire ${name}`, () => nft.useItem(tokenId))}
+          >
+            Folosește obiectul
+          </button>
+        )}
+
+        {isRenter && (
+          <>
+            <button
+              className="secondary"
+              disabled={busy}
+              onClick={() => run("Renunțare", () => market.endRental(tokenId))}
+            >
+              Renunță la închiriere
+            </button>
+            <span className="muted">Primești înapoi aproximativ {formatEth(refund)}</span>
+          </>
+        )}
+
+        {rentalExpired && (
+          <button
+            className="secondary"
+            disabled={busy}
+            onClick={() => run("Decontare", () => market.settle(tokenId))}
+          >
+            Decontează
+          </button>
+        )}
+
+        {!isOwner && offer && !user && (
+          <form onSubmit={rent}>
+            <label>
+              Zile
+              <input
+                type="number"
+                min="1"
+                max={offer.maxDays}
+                value={days}
+                onChange={(event) => setDays(event.target.value)}
+                required
+              />
+            </label>
+            <button disabled={busy || !total}>
+              {total ? `Închiriază cu ${formatEth(total)}` : "Închiriază"}
+            </button>
+          </form>
+        )}
+
+        {isOwner && !user && (
+          <form onSubmit={list}>
+            <label>
+              ETH pe zi
+              <input
+                inputMode="decimal"
+                value={price}
+                onChange={(event) => setPrice(event.target.value)}
+                required
+              />
+            </label>
+            <label>
+              Zile maxim
+              <input
+                type="number"
+                min="1"
+                max="365"
+                value={maxDays}
+                onChange={(event) => setMaxDays(event.target.value)}
+                required
+              />
+            </label>
+            <button disabled={busy}>{offer ? "Actualizează oferta" : "Listează"}</button>
+          </form>
+        )}
+
+        {isOwner && offer && (
+          <button
+            className="link"
+            disabled={busy}
+            onClick={() => run("Retragere ofertă", () => market.unlist(tokenId))}
+          >
+            Retrage oferta
+          </button>
+        )}
+      </div>
+    </li>
+  );
+}

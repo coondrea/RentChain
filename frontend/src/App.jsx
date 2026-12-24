@@ -1,0 +1,201 @@
+import { useCallback, useEffect, useState } from "react";
+import { describeError } from "./errors.js";
+import { formatEth, shortAddress } from "./format.js";
+import ItemRow from "./ItemRow.jsx";
+import { connectWallet, loadData, networkName, switchToLocalNetwork } from "./web3.js";
+
+export default function App() {
+  const [session, setSession] = useState(null);
+  const [data, setData] = useState(null);
+  const [notice, setNotice] = useState(null); // { kind, text }
+  const [busy, setBusy] = useState(false);
+  const [clock, setClock] = useState(() => Math.floor(Date.now() / 1000));
+  const [itemName, setItemName] = useState("");
+
+  const connect = useCallback(async (prompt) => {
+    if (!window.ethereum) {
+      if (prompt) setNotice({ kind: "error", text: "Instalează MetaMask ca să te conectezi." });
+      return;
+    }
+    try {
+      setData(null);
+      setSession(await connectWallet({ prompt }));
+    } catch (error) {
+      setNotice({ kind: "error", text: describeError(error) });
+    }
+  }, []);
+
+  const refresh = useCallback(async () => {
+    if (!session) return;
+    try {
+      setData(await loadData(session));
+    } catch (error) {
+      setNotice({ kind: "error", text: `Datele nu au putut fi citite. ${describeError(error)}` });
+    }
+  }, [session]);
+
+  // Reconectare tăcută dacă site-ul are deja acces la portofel.
+  useEffect(() => {
+    connect(false);
+  }, [connect]);
+
+  // Când utilizatorul schimbă contul sau rețeaua în portofel, reîncărcăm totul.
+  useEffect(() => {
+    if (!session) return;
+    const reload = () => {
+      setNotice(null);
+      connect(false);
+    };
+    window.ethereum.on("accountsChanged", reload);
+    window.ethereum.on("chainChanged", reload);
+    return () => {
+      window.ethereum.removeListener("accountsChanged", reload);
+      window.ethereum.removeListener("chainChanged", reload);
+    };
+  }, [session, connect]);
+
+  useEffect(() => {
+    refresh();
+    const timer = setInterval(() => {
+      setClock(Math.floor(Date.now() / 1000));
+      refresh();
+    }, 15000);
+    return () => clearInterval(timer);
+  }, [refresh]);
+
+  /** Trimite o tranzacție și arată în ce stare este. Întoarce `true` dacă a reușit. */
+  async function run(label, send) {
+    setBusy(true);
+    try {
+      setNotice({ kind: "wallet", text: `${label}: confirmă în portofel.` });
+      const tx = await send();
+      setNotice({ kind: "pending", text: `${label}: se așteaptă confirmarea.` });
+      await tx.wait();
+      setNotice({ kind: "done", text: `${label}: confirmat.` });
+      return true;
+    } catch (error) {
+      const reason = describeError(error, [session.market, session.nft]);
+      setNotice({ kind: "error", text: `${label}: ${reason}` });
+      return false;
+    } finally {
+      setClock(Math.floor(Date.now() / 1000));
+      await refresh();
+      setBusy(false);
+    }
+  }
+
+  async function mint(event) {
+    event.preventDefault();
+    const ok = await run("Creare NFT", () => session.nft.mint(itemName.trim()));
+    if (ok) setItemName("");
+  }
+
+  async function switchNetwork() {
+    try {
+      await switchToLocalNetwork();
+      await connect(false);
+    } catch (error) {
+      setNotice({ kind: "error", text: describeError(error) });
+    }
+  }
+
+  // Ora folosită pentru expirare: cea mai nouă dintre ceas și ultimul bloc.
+  const now = Math.max(clock, data?.blockTime ?? 0);
+
+  return (
+    <div className="page">
+      <header className="top">
+        <div>
+          <h1>RentChain</h1>
+          <p>Închiriază un NFT fără să-l dai din mână.</p>
+        </div>
+
+        {!session ? (
+          <button onClick={() => connect(true)}>Conectează portofelul</button>
+        ) : (
+          <dl className="wallet">
+            <div>
+              <dt>Cont</dt>
+              <dd title={session.account}>{shortAddress(session.account)}</dd>
+            </div>
+            <div>
+              <dt>Sold</dt>
+              <dd>{data ? formatEth(data.balance) : "…"}</dd>
+            </div>
+            <div>
+              <dt>Rețea</dt>
+              <dd>{networkName(session.chainId)}</dd>
+            </div>
+            <div>
+              <dt>De retras</dt>
+              <dd>
+                {data ? formatEth(data.pending) : "…"}
+                {data?.pending > 0n && (
+                  <button
+                    disabled={busy}
+                    onClick={() => run("Retragere bani", () => session.market.withdraw())}
+                  >
+                    Retrage
+                  </button>
+                )}
+              </dd>
+            </div>
+          </dl>
+        )}
+      </header>
+
+      {notice && (
+        <p className={`notice notice-${notice.kind}`} role="status">
+          {notice.text}
+        </p>
+      )}
+
+      {session && !session.market && (
+        <section className="empty">
+          <h2>Contractele nu sunt publicate pe {networkName(session.chainId)}</h2>
+          <p>
+            Pentru rețeaua locală rulează <code>npm run node</code>, apoi{" "}
+            <code>npm run deploy:local</code> și reîncarcă pagina.
+          </p>
+          <button onClick={switchNetwork}>Treci pe rețeaua locală</button>
+        </section>
+      )}
+
+      {session?.market && (
+        <main>
+          <form className="mint" onSubmit={mint}>
+            <label>
+              Numele obiectului
+              <input
+                value={itemName}
+                onChange={(event) => setItemName(event.target.value)}
+                placeholder="ex. Lance de cavaler"
+                maxLength={60}
+                required
+              />
+            </label>
+            <button disabled={busy || !itemName.trim()}>Creează NFT</button>
+          </form>
+
+          <h2>Obiecte</h2>
+          {!data && <p className="muted">Se încarcă…</p>}
+          {data?.items.length === 0 && <p className="muted">Creează primul obiect mai sus.</p>}
+          <ul className="items">
+            {data?.items.map((item) => (
+              <ItemRow
+                key={`${session.account}-${item.tokenId}`}
+                item={item}
+                account={session.account}
+                now={now}
+                busy={busy}
+                nft={session.nft}
+                market={session.market}
+                run={run}
+              />
+            ))}
+          </ul>
+        </main>
+      )}
+    </div>
+  );
+}

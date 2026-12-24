@@ -1,0 +1,255 @@
+:root {
+  --paper: #eef1f5;
+  --surface: #ffffff;
+  --ink: #16223f;
+  --muted: #586079;
+  --line: #cfd5e1;
+  --action: #2c46c7;
+  --rented: #e6a019;
+  --ok: #176c4d;
+  --error: #a8261f;
+
+  color: var(--ink);
+  background: var(--paper);
+  font-family: "Source Sans 3", "Segoe UI", sans-serif;
+  font-size: 17px;
+  line-height: 1.45;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+h1,
+h2,
+h3 {
+  font-family: "Bricolage Grotesque", "Segoe UI", sans-serif;
+  line-height: 1.15;
+  margin: 0;
+}
+
+h1 {
+  font-size: 2.6rem;
+  font-weight: 800;
+}
+
+h2 {
+  font-size: 1.5rem;
+  margin: 2.25rem 0 0.75rem;
+}
+
+h3 {
+  font-size: 1.15rem;
+}
+
+p {
+  margin: 0.2rem 0;
+}
+
+.page {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 2rem 1rem 4rem;
+}
+
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding-bottom: 1.25rem;
+  border-bottom: 3px solid var(--ink);
+}
+
+.wallet {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.75rem;
+  margin: 0;
+}
+
+.wallet dt {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.wallet dd {
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+  margin: 0;
+  font-weight: 600;
+}
+
+button,
+input {
+  font: inherit;
+  border-radius: 6px;
+}
+
+button {
+  padding: 0.45rem 0.9rem;
+  border: 2px solid var(--action);
+  background: var(--action);
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+button.secondary {
+  background: transparent;
+  color: var(--action);
+}
+
+button.link {
+  border: 0;
+  padding: 0;
+  background: none;
+  color: var(--action);
+  text-decoration: underline;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+input {
+  display: block;
+  width: 100%;
+  padding: 0.4rem 0.6rem;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+}
+
+button:focus-visible,
+input:focus-visible {
+  outline: 3px solid var(--rented);
+  outline-offset: 2px;
+}
+
+label {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: flex-end;
+}
+
+.notice {
+  margin: 1rem 0 0;
+  padding: 0.7rem 1rem;
+  background: var(--surface);
+  border-left: 6px solid var(--action);
+  overflow-wrap: anywhere;
+}
+
+.notice-pending,
+.notice-wallet {
+  border-left-color: var(--rented);
+}
+
+.notice-done {
+  border-left-color: var(--ok);
+}
+
+.notice-error {
+  border-left-color: var(--error);
+}
+
+.mint {
+  margin-top: 1.5rem;
+}
+
+.mint label {
+  flex: 1 1 16rem;
+  max-width: 24rem;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.empty {
+  margin-top: 2rem;
+}
+
+.items {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.item {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr 1.4fr;
+  gap: 1.25rem;
+  padding: 1.1rem 1.1rem 1.1rem 1rem;
+  margin-bottom: 0.6rem;
+  background: var(--surface);
+  border-left: 6px solid var(--line);
+}
+
+.item-rented {
+  border-left-color: var(--rented);
+}
+
+.token-id {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.status-text {
+  font-weight: 600;
+}
+
+/* Stil propriu: cel implicit din Chrome face fundalul închis și pare mereu plin. */
+progress {
+  appearance: none;
+  width: 100%;
+  height: 0.6rem;
+  border: 0;
+  border-radius: 3px;
+  overflow: hidden;
+  background: var(--line);
+}
+
+progress::-webkit-progress-bar {
+  background: var(--line);
+}
+
+progress::-webkit-progress-value {
+  background: var(--rented);
+}
+
+progress::-moz-progress-bar {
+  background: var(--rented);
+}
+
+.item-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  align-items: flex-start;
+}
+
+.item-actions label input {
+  width: 6.5rem;
+}
+
+@media (max-width: 760px) {
+  .item {
+    grid-template-columns: 1fr;
+    gap: 0.6rem;
+  }
+}
