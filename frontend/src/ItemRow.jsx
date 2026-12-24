@@ -27,6 +27,9 @@ export default function ItemRow({ item, account, now, busy, nft, market, run }) 
     status = "Închiriere expirată, de decontat";
   }
 
+  // Acceptăm și virgula ca separator zecimal: „0,01”.
+  const priceInWei = () => parseEther(price.trim().replace(",", "."));
+
   async function list(event) {
     event.preventDefault();
     if (!approved) {
@@ -40,7 +43,7 @@ export default function ItemRow({ item, account, now, busy, nft, market, run }) 
     await run("Listare", () => ({
       contract: market,
       method: "list",
-      args: [tokenId, parseEther(price), BigInt(maxDays)],
+      args: [tokenId, priceInWei(), BigInt(maxDays)],
     }));
   }
 
@@ -113,8 +116,8 @@ export default function ItemRow({ item, account, now, busy, nft, market, run }) 
             className="secondary"
             disabled={busy}
             onClick={() =>
-                run("Decontare", () => ({ contract: market, method: "settle", args: [tokenId] }))
-              }
+              run("Decontare", () => ({ contract: market, method: "settle", args: [tokenId] }))
+            }
           >
             Decontează
           </button>
@@ -170,8 +173,8 @@ export default function ItemRow({ item, account, now, busy, nft, market, run }) 
             className="link"
             disabled={busy}
             onClick={() =>
-                run("Retragere ofertă", () => ({ contract: market, method: "unlist", args: [tokenId] }))
-              }
+              run("Retragere ofertă", () => ({ contract: market, method: "unlist", args: [tokenId] }))
+            }
           >
             Retrage oferta
           </button>
