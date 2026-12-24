@@ -44,7 +44,7 @@ Solidity, Hardhat, OpenZeppelin, Chai (teste), React, ethers.js, MetaMask, rețe
 
 **Partea 1: smart-contracte**
 
-- Obligatorii: mappings și address, events, modifiers, toate tipurile de funcții, transfer ETH, interacțiune între contracte, deploy local și pe Sepolia.
+- Obligatorii: mappings și address, events, modifiers, toate tipurile de funcții, transfer ETH, interacțiune între contracte, deploy pe rețeaua locală (Sepolia urmează).
 - Opționale: standard ERC (4907), librării (OpenZeppelin, `RentMath`), OOP și pattern-uri (interfață, moștenire, Withdrawal Pattern), teste Hardhat.
 
 **Partea 2: aplicație web3**
@@ -54,7 +54,7 @@ Solidity, Hardhat, OpenZeppelin, Chai (teste), React, ethers.js, MetaMask, rețe
 
 ## Rulare locală
 
-Este necesar Node.js 22.10 sau mai nou.
+Este necesar Node.js 22.13 sau mai nou.
 
 ```bash
 npm install
