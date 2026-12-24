@@ -95,6 +95,16 @@ Deschizi `http://localhost:5173` într-un browser cu MetaMask.
 2. Imporți în MetaMask două conturi de test, cu cheile afișate de `npm run node`: contul 1 (proprietar) și contul 2 (chiriaș).
 3. Dacă repornești rețeaua, rulezi din nou deploy-ul și ștergi în MetaMask datele de activitate ale conturilor de test (Setări, Avansat).
 
+### Demonstrarea expirării
+
+Închirierea minimă este de o zi. Pe rețeaua locală poți muta ceasul înainte, cu un număr de zile (implicit 1):
+
+```bash
+npm run skip-time -- 2
+```
+
+Aplicația arată expirarea în cel mult 15 secunde.
+
 ## Stadiu
 
 În lucru.
