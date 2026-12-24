@@ -80,6 +80,11 @@ contract RentableNFT is ERC721, IERC4907 {
         return _users[tokenId].expires;
     }
 
+    /// @notice Câte NFT-uri au fost create. Id-urile sunt 1, 2, ..., totalMinted.
+    function totalMinted() external view returns (uint256) {
+        return _nextTokenId - 1;
+    }
+
     /// @notice Numele obiectului reprezentat de NFT.
     function itemName(uint256 tokenId) external view returns (string memory) {
         _requireOwned(tokenId);

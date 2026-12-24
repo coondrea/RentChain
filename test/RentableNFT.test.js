@@ -28,6 +28,14 @@ describe("RentableNFT", function () {
         .withArgs(2, renter.address, "Scut");
     });
 
+    it("numără NFT-urile create", async function () {
+      const { nft } = await networkHelpers.loadFixture(deployFixture);
+
+      expect(await nft.totalMinted()).to.equal(1);
+      await nft.mint("Scut");
+      expect(await nft.totalMinted()).to.equal(2);
+    });
+
     it("declară suport pentru ERC-721 și ERC-4907", async function () {
       const { nft } = await networkHelpers.loadFixture(deployFixture);
 
