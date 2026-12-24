@@ -9,6 +9,7 @@
     "test": "hardhat test",
     "node": "hardhat node",
     "deploy:local": "hardhat run scripts/deploy.js --network localhost",
+    "skip-time": "node scripts/skip-time.js",
     "web": "npm --prefix frontend run dev"
   },
   "devDependencies": {
