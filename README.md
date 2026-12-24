@@ -104,5 +104,5 @@ Deschizi `http://localhost:5173` într-un browser cu MetaMask.
 - [x] `RentalMarket`, `RentMath` și `IRentable` cu teste
 - [x] Script de deploy cu NFT-uri demo
 - [x] Aplicația web: conectare, sold, tranzacții și mesaje de eroare
-- [ ] Evenimente live și estimarea gazului
+- [x] Evenimente live, estimarea gazului cu limită aleasă și stările tranzacțiilor
 - [ ] Deploy pe Sepolia
