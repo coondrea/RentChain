@@ -38,13 +38,13 @@ Front-end React cu **ethers.js** și MetaMask:
 
 ## Tehnologii
 
-Solidity, Hardhat, OpenZeppelin, Chai (teste), React, ethers.js, MetaMask, rețea locală Hardhat și testnet Sepolia.
+Solidity, Hardhat, OpenZeppelin, Chai (teste), React, ethers.js, MetaMask, rețea locală Hardhat.
 
 ## Cerințe acoperite
 
 **Partea 1: smart-contracte**
 
-- Obligatorii: mappings și address, events, modifiers, toate tipurile de funcții, transfer ETH, interacțiune între contracte, deploy pe rețeaua locală (Sepolia urmează).
+- Obligatorii: mappings și address, events, modifiers, toate tipurile de funcții, transfer ETH, interacțiune între contracte, deploy pe rețeaua locală.
 - Opționale: standard ERC (4907), librării (OpenZeppelin, `RentMath`), OOP și pattern-uri (interfață, moștenire, Withdrawal Pattern), teste Hardhat.
 
 **Partea 2: aplicație web3**
@@ -107,7 +107,7 @@ Aplicația arată expirarea în cel mult 15 secunde.
 
 ## Stadiu
 
-În lucru.
+Funcționalitățile planificate sunt implementate:
 
 - [x] Configurare Hardhat și OpenZeppelin
 - [x] `RentableNFT` (ERC-4907) cu teste. Cât timp un NFT are un user activ, doar cel care l-a setat îl poate schimba, iar NFT-ul nu poate fi transferat.
@@ -115,4 +115,3 @@ Aplicația arată expirarea în cel mult 15 secunde.
 - [x] Script de deploy cu NFT-uri demo
 - [x] Aplicația web: conectare, sold, tranzacții și mesaje de eroare
 - [x] Evenimente live, estimarea gazului cu limită aleasă și stările tranzacțiilor
-- [ ] Deploy pe Sepolia
