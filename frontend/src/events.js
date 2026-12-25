@@ -21,7 +21,7 @@ const MARKET_EVENTS = {
   RentalEnded: ([id, renter, refund], me) =>
     `Închiriere încheiată la #${id}: ${formatEth(refund)} înapoi către ${who(renter, me)}`,
   RentalSettled: ([id, payee, ownerAmount], me) =>
-    `Decontare la #${id}: ${formatEth(ownerAmount)} pentru ${who(payee, me)}`,
+    `Banii pentru #${id} împărțiți: ${formatEth(ownerAmount)} pentru ${who(payee, me)}`,
   Withdrawn: ([account, amount], me) => `${formatEth(amount)} retrași de ${who(account, me)}`,
 };
 

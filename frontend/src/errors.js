@@ -9,7 +9,7 @@ const CONTRACT_ERRORS = {
   TokenIsRented: "Obiectul este folosit acum de altcineva.",
   NotActiveRenter: "Închirierea nu mai este activă sau nu îți aparține.",
   RentalStillActive: "Închirierea nu a expirat încă.",
-  NoRental: "Nu există o închiriere de decontat.",
+  NoRental: "Nu există o închiriere de încheiat.",
   NothingToWithdraw: "Nu ai bani de retras.",
   NotCurrentUser: "Doar user-ul curent poate folosi obiectul.",
   NotTokenOwner: "Doar proprietarul poate face asta.",

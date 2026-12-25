@@ -1,5 +1,6 @@
-import { parseEther } from "ethers";
+import { formatEther, parseEther } from "ethers";
 import { useState } from "react";
+import ItemArt from "./ItemArt.jsx";
 import { formatDuration, formatEth, shortAddress } from "./format.js";
 
 /** Un NFT: cine îl are, în ce stare e și ce poate face contul curent cu el. */
@@ -11,8 +12,9 @@ export default function ItemRow({ item, account, now, busy, nft, market, run }) 
   const rentalExpired = rental !== null && now > rental.end;
 
   const [days, setDays] = useState("1");
-  const [price, setPrice] = useState("0.01");
-  const [maxDays, setMaxDays] = useState("7");
+  // Dacă există deja o ofertă, formularul pornește de la valorile ei.
+  const [price, setPrice] = useState(offer ? formatEther(offer.pricePerDay) : "0.01");
+  const [maxDays, setMaxDays] = useState(offer ? String(offer.maxDays) : "7");
 
   const validDays = offer && /^\d+$/.test(days) && +days >= 1 && +days <= offer.maxDays;
   const total = validDays ? offer.pricePerDay * BigInt(days) : null;
@@ -24,7 +26,7 @@ export default function ItemRow({ item, account, now, busy, nft, market, run }) 
     const who = isUser ? "tine" : shortAddress(user);
     status = `Folosit de ${who}, încă ${formatDuration(userExpires - now)}`;
   } else if (rentalExpired) {
-    status = "Închiriere expirată, de decontat";
+    status = "Perioada s-a încheiat, banii așteaptă împărțirea";
   }
 
   // Acceptăm și virgula ca separator zecimal: „0,01”.
@@ -59,6 +61,8 @@ export default function ItemRow({ item, account, now, busy, nft, market, run }) 
 
   return (
     <li className={`item item-${state}`}>
+      <ItemArt name={name} tokenId={tokenId} />
+
       <div className="item-main">
         <h3>
           {name} <span className="token-id">#{String(tokenId)}</span>
@@ -71,9 +75,6 @@ export default function ItemRow({ item, account, now, busy, nft, market, run }) 
             {formatEth(offer.pricePerDay)} pe zi, maximum {offer.maxDays} zile
           </p>
         )}
-      </div>
-
-      <div className="item-status">
         <p className="status-text">{status}</p>
         {rental && user && (
           <progress
@@ -116,10 +117,10 @@ export default function ItemRow({ item, account, now, busy, nft, market, run }) 
             className="secondary"
             disabled={busy}
             onClick={() =>
-              run("Decontare", () => ({ contract: market, method: "settle", args: [tokenId] }))
+              run("Încheiere", () => ({ contract: market, method: "settle", args: [tokenId] }))
             }
           >
-            Decontează
+            Încheie și împarte banii
           </button>
         )}
 

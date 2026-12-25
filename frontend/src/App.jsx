@@ -4,6 +4,7 @@ import { subscribeToEvents } from "./events.js";
 import { formatEth, shortAddress } from "./format.js";
 import GasDialog from "./GasDialog.jsx";
 import ItemRow from "./ItemRow.jsx";
+import Welcome from "./Welcome.jsx";
 import { useTransactions } from "./useTransactions.js";
 import { connectWallet, loadData, networkName, switchToLocalNetwork } from "./web3.js";
 
@@ -128,9 +129,7 @@ export default function App() {
           <p>Închiriază un NFT fără să-l dai din mână.</p>
         </div>
 
-        {!session ? (
-          <button onClick={() => connect(true)}>Conectează portofelul</button>
-        ) : (
+        {session && (
           <dl className="wallet">
             <div>
               <dt>Cont</dt>
@@ -187,6 +186,8 @@ export default function App() {
 
       {review && <GasDialog review={review} />}
 
+      {!session && <Welcome onConnect={() => connect(true)} />}
+
       {session && !session.market && (
         <section className="empty">
           <h2>Contractele nu sunt publicate pe {networkName(session.chainId)}</h2>
@@ -214,39 +215,45 @@ export default function App() {
             <button disabled={busy || !itemName.trim()}>Creează NFT</button>
           </form>
 
-          <h2>Obiecte</h2>
-          {!data && <p className="muted">Se încarcă…</p>}
-          {data?.items.length === 0 && <p className="muted">Creează primul obiect mai sus.</p>}
-          <ul className="items">
-            {data?.items.map((item) => (
-              <ItemRow
-                key={`${session.account}-${item.tokenId}`}
-                item={item}
-                account={session.account}
-                now={now}
-                busy={busy}
-                nft={session.nft}
-                market={session.market}
-                run={run}
-              />
-            ))}
-          </ul>
+          <div className="columns">
+            <section>
+              <h2>Obiecte</h2>
+              {!data && <p className="muted">Se încarcă…</p>}
+              {data?.items.length === 0 && <p className="muted">Creează primul obiect mai sus.</p>}
+              <ul className="items">
+                {data?.items.map((item) => (
+                  <ItemRow
+                    key={`${session.account}-${item.tokenId}`}
+                    item={item}
+                    account={session.account}
+                    now={now}
+                    busy={busy}
+                    nft={session.nft}
+                    market={session.market}
+                    run={run}
+                  />
+                ))}
+              </ul>
+            </section>
 
-          <h2>Activitate live</h2>
-          {activity.length === 0 ? (
-            <p className="muted">Evenimentele din contracte apar aici pe măsură ce se întâmplă.</p>
-          ) : (
-            <ul className="activity" aria-live="polite">
-              {activity.map((entry) => (
-                <li key={entry.key}>
-                  <span>{entry.text}</span>
-                  <span className="muted">
-                    {entry.name}, blocul {entry.block}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          )}
+            <aside>
+              <h2>Activitate live</h2>
+              {activity.length === 0 ? (
+                <p className="muted">Evenimentele din contracte apar aici pe măsură ce se întâmplă.</p>
+              ) : (
+                <ul className="activity" aria-live="polite">
+                  {activity.map((entry) => (
+                    <li key={entry.key}>
+                      <span>{entry.text}</span>
+                      <span className="muted">
+                        {entry.name}, blocul {entry.block}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </aside>
+          </div>
         </main>
       )}
     </div>
