@@ -1,4 +1,3 @@
-// Transformă erorile din portofel și din contracte în mesaje de înțeles.
 const CONTRACT_ERRORS = {
   InvalidPrice: "Prețul trebuie să fie mai mare decât zero.",
   InvalidDuration: "Numărul de zile nu este permis.",
@@ -30,7 +29,6 @@ export function describeError(error, contracts = []) {
     return "Limita de gaz e prea mică pentru această tranzacție.";
   }
 
-  // Erorile custom vin ca date binare; le decodăm cu ABI-ul contractelor.
   if (typeof error.data === "string") {
     for (const contract of contracts) {
       const parsed = contract?.interface.parseError(error.data);

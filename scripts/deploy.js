@@ -1,21 +1,17 @@
-// Publică cele două contracte, creează NFT-uri demo și salvează adresele pentru aplicația web.
 import { mkdir, writeFile } from "node:fs/promises";
 import { artifacts, network } from "hardhat";
 
-const FEE_BPS = 500; // taxa platformei: 5%
+const FEE_BPS = 500;
 
 const DEMO_ITEMS = [
   { name: "Sabie legendară", pricePerDay: "0.01", maxDays: 7 },
   { name: "Scut de gardian", pricePerDay: "0.005", maxDays: 14 },
   { name: "Hartă secretă", pricePerDay: "0.002", maxDays: 30 },
 ];
-// Creat, dar nelistat: cu el se poate arăta listarea din aplicație.
 const UNLISTED_ITEM = "Inel fermecat";
 
 const { ethers, networkName } = await network.create();
 
-// Local: contul 0 publică și încasează taxa, contul 1 deține NFT-urile.
-// Pe testnet există de obicei un singur cont, care face ambele lucruri.
 const signers = await ethers.getSigners();
 const deployer = signers[0];
 const demoOwner = signers[1] ?? deployer;
@@ -37,7 +33,6 @@ async function mint(name) {
   return event.args.tokenId;
 }
 
-// Piața primește voie să seteze user-ul pentru NFT-urile proprietarului demo.
 await (await nft.connect(demoOwner).setApprovalForAll(market.target, true)).wait();
 
 for (const item of DEMO_ITEMS) {

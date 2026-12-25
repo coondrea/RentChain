@@ -293,7 +293,6 @@ dialog label {
   height: 6rem;
 }
 
-/* Pe ecran lat, evenimentele stau lângă obiecte și rămân vizibile la derulare. */
 .columns {
   display: grid;
   gap: 0 2rem;
@@ -330,7 +329,6 @@ dialog label {
   flex: none;
 }
 
-/* Stil propriu: cel implicit din Chrome face fundalul închis și pare mereu plin. */
 progress {
   appearance: none;
   width: 100%;

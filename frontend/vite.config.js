@@ -6,7 +6,6 @@ export default defineConfig({
   server: {
     port: 5173,
     strictPort: true,
-    // Adresele contractelor sunt în ../deployments, în afara folderului frontend.
     fs: { allow: [".."] },
   },
 });

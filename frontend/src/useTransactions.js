@@ -1,26 +1,22 @@
-// Ciclul unei tranzacții: estimare gaz → confirmare → trimitere → rezultat.
 import { useEffect, useRef, useState } from "react";
 import { describeError } from "./errors.js";
 import { formatEth } from "./format.js";
 
 export function useTransactions(session, onDone) {
-  const [notice, setNotice] = useState(null); // { kind, text, hash? }
-  const [review, setReview] = useState(null); // tranzacția care așteaptă confirmarea
+  const [notice, setNotice] = useState(null);
+  const [review, setReview] = useState(null);
   const [busy, setBusy] = useState(false);
 
   const currentSession = useRef(session);
   const cancelReview = useRef(null);
 
-  // Dacă se schimbă contul sau rețeaua, renunțăm la tranzacția neconfirmată,
-  // altfel ar pleca de pe contul vechi.
   useEffect(() => {
     currentSession.current = session;
     cancelReview.current?.();
   }, [session]);
 
-  /** Cere confirmarea utilizatorului. Întoarce limita de gaz aleasă sau `null`. */
   function askForGasLimit(details) {
-    if (currentSession.current !== session) return null; // cont schimbat în timpul estimării
+    if (currentSession.current !== session) return null;
     return new Promise((resolve) => {
       const finish = (gasLimit) => {
         cancelReview.current = null;
@@ -32,10 +28,6 @@ export function useTransactions(session, onDone) {
     });
   }
 
-  /**
-   * `build` întoarce { contract, method, args, value }. E o funcție ca erorile
-   * de la citirea formularului să fie tratate tot aici. Întoarce `true` la succes.
-   */
   async function run(label, build) {
     setBusy(true);
     let hash;
@@ -43,7 +35,6 @@ export function useTransactions(session, onDone) {
       const { contract, method, args = [], value = 0n } = build();
 
       setNotice({ kind: "pending", text: `${label}: se estimează gazul.` });
-      // Estimarea simulează apelul: o condiție neîndeplinită apare deja aici.
       const [estimate, feeData] = await Promise.all([
         contract[method].estimateGas(...args, { value }),
         session.provider.getFeeData(),
@@ -66,7 +57,6 @@ export function useTransactions(session, onDone) {
       try {
         receipt = await tx.wait();
       } catch (error) {
-        // Accelerată din portofel: a reușit sub alt hash.
         if (error.code !== "TRANSACTION_REPLACED" || error.cancelled) throw error;
         receipt = error.receipt;
       }

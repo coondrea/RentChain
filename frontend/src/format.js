@@ -2,7 +2,6 @@ import { formatEther } from "ethers";
 
 export const shortAddress = (address) => `${address.slice(0, 6)}…${address.slice(-4)}`;
 
-/** ETH cu cel mult `digits` zecimale. */
 export function formatEth(wei, digits = 6) {
   const value = Number(formatEther(wei));
   const smallest = 10 ** -digits;

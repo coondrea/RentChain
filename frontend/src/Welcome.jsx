@@ -18,7 +18,6 @@ const STEPS = [
   },
 ];
 
-/** Pagina de start, înainte de conectarea portofelului. */
 export default function Welcome({ onConnect }) {
   return (
     <main className="welcome">

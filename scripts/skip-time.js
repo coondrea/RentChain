@@ -1,5 +1,3 @@
-// Mută înainte ceasul rețelei locale, ca să se vadă expirarea unei închirieri.
-// Folosire: npm run skip-time -- 2   (numărul de zile, implicit 1)
 const RPC_URL = "http://127.0.0.1:8545";
 const HARDHAT_CHAIN_ID = 31337;
 
@@ -28,7 +26,6 @@ if (!(days > 0 && days <= 365)) {
     if (Number(await rpc("eth_chainId")) !== HARDHAT_CHAIN_ID) {
       throw new Error("la această adresă nu este o rețea Hardhat");
     }
-    // O secundă în plus: rolul de user este valabil inclusiv în secunda expirării.
     await rpc("evm_increaseTime", [Math.round(days * 86400) + 1]);
     await rpc("evm_mine");
     const block = await rpc("eth_getBlockByNumber", ["latest", false]);

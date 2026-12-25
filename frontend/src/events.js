@@ -1,9 +1,7 @@
-// Observer Pattern: contractele emit evenimente, iar aplicația se abonează la ele.
 import { formatEth, shortAddress } from "./format.js";
 
 const who = (address, account) => (address === account ? "tine" : shortAddress(address));
 
-// Pentru fiecare eveniment urmărit: cum îl descriem utilizatorului.
 const NFT_EVENTS = {
   ItemMinted: ([id, owner, name], me) => `NFT #${id} „${name}” creat de ${who(owner, me)}`,
   ItemUsed: ([id, user], me) => `Obiectul #${id} folosit de ${who(user, me)}`,
@@ -25,7 +23,6 @@ const MARKET_EVENTS = {
   Withdrawn: ([account, amount], me) => `${formatEth(amount)} retrași de ${who(account, me)}`,
 };
 
-/** Se abonează la evenimentele ambelor contracte. Întoarce funcția de dezabonare. */
 export function subscribeToEvents({ nft, market, account }, onEvent) {
   let active = true;
   const subscriptions = [];
@@ -37,7 +34,6 @@ export function subscribeToEvents({ nft, market, account }, onEvent) {
     for (const [name, describe] of Object.entries(events)) {
       const listener = (...params) => {
         if (!active) return;
-        // Ultimul parametru primit de la ethers conține argumentele și log-ul.
         const { args, log } = params.at(-1);
         onEvent({
           key: `${log.transactionHash}-${log.index}`,

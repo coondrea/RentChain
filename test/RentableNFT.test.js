@@ -9,7 +9,7 @@ describe("RentableNFT", function () {
   async function deployFixture() {
     const [owner, renter, operator, stranger] = await ethers.getSigners();
     const nft = await ethers.deployContract("RentableNFT");
-    await nft.mint("Sabie"); // tokenId 1, al lui owner
+    await nft.mint("Sabie");
     return { nft, owner, renter, operator, stranger };
   }
 

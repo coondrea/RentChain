@@ -11,11 +11,10 @@ import { connectWallet, loadData, networkName, switchToLocalNetwork } from "./we
 export default function App() {
   const [session, setSession] = useState(null);
   const [data, setData] = useState(null);
-  const [activity, setActivity] = useState([]); // evenimentele primite live
+  const [activity, setActivity] = useState([]);
   const [clock, setClock] = useState(() => Math.floor(Date.now() / 1000));
   const [itemName, setItemName] = useState("");
 
-  // Răspunsurile întârziate, cerute pentru un cont anterior, sunt ignorate.
   const currentSession = useRef(null);
   const lastConnect = useRef(0);
 
@@ -55,12 +54,10 @@ export default function App() {
     [setNotice],
   );
 
-  // Reconectare tăcută dacă site-ul are deja acces la portofel.
   useEffect(() => {
     connect(false);
   }, [connect]);
 
-  // Când utilizatorul schimbă contul sau rețeaua în portofel, reîncărcăm totul.
   useEffect(() => {
     if (!session) return;
     const reload = () => {
@@ -81,7 +78,6 @@ export default function App() {
     return () => clearInterval(timer);
   }, [refresh]);
 
-  // Evenimentele din contracte, inclusiv cele produse de alți utilizatori.
   useEffect(() => {
     if (!session?.market) return;
     let timer;
@@ -89,7 +85,6 @@ export default function App() {
       setActivity((list) =>
         list.some((item) => item.key === entry.key) ? list : [entry, ...list].slice(0, 10),
       );
-      // O tranzacție poate emite mai multe evenimente: citim datele o singură dată.
       clearTimeout(timer);
       timer = setTimeout(refresh, 300);
     });
@@ -118,7 +113,6 @@ export default function App() {
     }
   }
 
-  // Ora folosită pentru expirare: cea mai nouă dintre ceas și ultimul bloc.
   const now = Math.max(clock, data?.blockTime ?? 0);
 
   return (

@@ -4,17 +4,13 @@ pragma solidity 0.8.28;
 import {ERC721} from "@openzeppelin/contracts/token/ERC721/ERC721.sol";
 import {IERC4907} from "./interfaces/IERC4907.sol";
 
-/// @title NFT care poate fi închiriat (ERC-721 + ERC-4907)
-/// @notice Cât timp un NFT are un user activ, doar cel care l-a setat îl poate
-///         schimba, iar NFT-ul nu poate fi transferat. Astfel chiriașul este protejat.
 contract RentableNFT is ERC721, IERC4907 {
     struct UserInfo {
-        address user; // cine folosește NFT-ul
-        uint64 expires; // până când
-        address setter; // cine a setat user-ul (proprietarul sau piața de închiriere)
+        address user;
+        uint64 expires;
+        address setter;
     }
 
-    /// @notice Durata maximă pentru care poate fi setat un user.
     uint64 public constant MAX_USER_DURATION = 365 days;
 
     uint256 private _nextTokenId = 1;
@@ -28,7 +24,6 @@ contract RentableNFT is ERC721, IERC4907 {
     error ExpiryTooFar(uint64 expires);
     error NotCurrentUser(uint256 tokenId, address caller);
 
-    /// @dev Permite apelul doar user-ului curent al NFT-ului.
     modifier onlyCurrentUser(uint256 tokenId) {
         if (userOf(tokenId) != msg.sender) {
             revert NotCurrentUser(tokenId, msg.sender);
@@ -38,7 +33,6 @@ contract RentableNFT is ERC721, IERC4907 {
 
     constructor() ERC721("RentChain Item", "RENT") {}
 
-    /// @notice Creează un NFT nou pentru apelant.
     function mint(string calldata name) external returns (uint256 tokenId) {
         tokenId = _nextTokenId++;
         _itemNames[tokenId] = name;
@@ -46,9 +40,6 @@ contract RentableNFT is ERC721, IERC4907 {
         _safeMint(msg.sender, tokenId);
     }
 
-    /// @notice Setează user-ul unui NFT.
-    /// @dev Fără închiriere activă: poate apela proprietarul sau un operator aprobat.
-    ///      Cu închiriere activă: poate apela doar cel care a setat user-ul.
     function setUser(uint256 tokenId, address user, uint64 expires) external override {
         address owner = _requireOwned(tokenId);
 
@@ -64,7 +55,6 @@ contract RentableNFT is ERC721, IERC4907 {
         emit UpdateUser(tokenId, user, expires);
     }
 
-    /// @notice Funcție demonstrativă: doar user-ul curent poate folosi obiectul.
     function useItem(uint256 tokenId) external onlyCurrentUser(tokenId) {
         emit ItemUsed(tokenId, msg.sender);
     }
@@ -80,12 +70,10 @@ contract RentableNFT is ERC721, IERC4907 {
         return _users[tokenId].expires;
     }
 
-    /// @notice Câte NFT-uri au fost create. Id-urile sunt 1, 2, ..., totalMinted.
     function totalMinted() external view returns (uint256) {
         return _nextTokenId - 1;
     }
 
-    /// @notice Numele obiectului reprezentat de NFT.
     function itemName(uint256 tokenId) external view returns (string memory) {
         _requireOwned(tokenId);
         return _itemNames[tokenId];
@@ -95,8 +83,6 @@ contract RentableNFT is ERC721, IERC4907 {
         return interfaceId == type(IERC4907).interfaceId || super.supportsInterface(interfaceId);
     }
 
-    /// @dev Apelată de ERC-721 la mint și transfer. Blochează transferul unui NFT
-    ///      închiriat și șterge user-ul expirat când NFT-ul își schimbă proprietarul.
     function _update(address to, uint256 tokenId, address auth) internal override returns (address) {
         address from = _ownerOf(tokenId);
 

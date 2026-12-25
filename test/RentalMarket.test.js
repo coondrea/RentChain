@@ -5,8 +5,8 @@ const { ethers, networkHelpers } = await network.create();
 
 const DAY = 24 * 60 * 60;
 const HOUR = 60 * 60;
-const PRICE = ethers.parseEther("1"); // pe zi
-const FEE_BPS = 500n; // 5%
+const PRICE = ethers.parseEther("1");
+const FEE_BPS = 500n;
 
 const fee = (amount) => (amount * FEE_BPS) / 10_000n;
 
@@ -19,7 +19,7 @@ describe("RentalMarket", function () {
       platform.address,
       FEE_BPS,
     ]);
-    await nft.connect(owner).mint("Sabie"); // tokenId 1
+    await nft.connect(owner).mint("Sabie");
     return { nft, market, platform, owner, renter, other };
   }
 
@@ -166,7 +166,6 @@ describe("RentalMarket", function () {
   describe("endRental", function () {
     it("returnează timpul nefolosit și împarte restul", async function () {
       const { nft, market, platform, owner, renter, start } = await load(rentedFixture);
-      // După 1 din 4 zile: chiriașul primește înapoi 3 zile.
       await networkHelpers.time.setNextBlockTimestamp(start + DAY);
 
       await expect(market.connect(renter).endRental(1))
@@ -187,7 +186,6 @@ describe("RentalMarket", function () {
       const total = PRICE * 4n;
       const charged = (total * BigInt(HOUR)) / BigInt(4 * DAY);
       const refund = await market.pendingWithdrawals(renter.address);
-      // Rotunjirea în jos a rambursării poate diferi cu cel mult 1 wei.
       expect(total - refund - charged).to.be.oneOf([0n, 1n]);
     });
 

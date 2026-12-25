@@ -1,6 +1,3 @@
-// Ilustrația unui NFT, desenată în SVG din nume și id. Nu se salvează nicăieri:
-// același obiect arată mereu la fel, fiindcă depinde doar de datele lui.
-
 const PALETTES = [
   { ground: "#23407a", main: "#e9eef9", accent: "#f0b93a" },
   { ground: "#17694b", main: "#f5e6bb", accent: "#e98b2a" },
@@ -68,7 +65,6 @@ const SHAPES = {
   ),
 };
 
-// Cuvinte din nume care aleg un desen anume.
 const KEYWORDS = [
   [/\b(sabie|sabia|spada|palos)\b/, "sword"],
   [/\b(scut|scutul|pavaza)\b/, "shield"],
@@ -87,7 +83,6 @@ function shapeFor(name) {
   return KEYWORDS.find(([pattern]) => pattern.test(plain))?.[1];
 }
 
-/** Pentru nume fără desen propriu: un cristal cu formă calculată din nume și id. */
 function Crystal({ seed, main, accent }) {
   let state = seed;
   const next = () => (state = (state * 48271) % 2147483647) / 2147483647;

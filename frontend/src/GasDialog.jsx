@@ -2,11 +2,9 @@ import { formatUnits } from "ethers";
 import { useEffect, useRef, useState } from "react";
 import { formatEth } from "./format.js";
 
-/** Arată costul estimat și lasă utilizatorul să fixeze limita de gaz. */
 export default function GasDialog({ review }) {
   const { label, estimate, gasPrice, value, resolve } = review;
   const dialog = useRef(null);
-  // Propunem o marjă de 20% peste estimare. Gazul nefolosit nu se plătește.
   const [limit, setLimit] = useState(String((estimate * 120n) / 100n));
 
   useEffect(() => {

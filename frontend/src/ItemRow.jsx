@@ -3,7 +3,6 @@ import { useState } from "react";
 import ItemArt from "./ItemArt.jsx";
 import { formatDuration, formatEth, shortAddress } from "./format.js";
 
-/** Un NFT: cine îl are, în ce stare e și ce poate face contul curent cu el. */
 export default function ItemRow({ item, account, now, busy, nft, market, run }) {
   const { tokenId, name, owner, user, offer, rental, refund, approved, userExpires } = item;
   const isOwner = owner === account;
@@ -12,7 +11,6 @@ export default function ItemRow({ item, account, now, busy, nft, market, run }) 
   const rentalExpired = rental !== null && now > rental.end;
 
   const [days, setDays] = useState("1");
-  // Dacă există deja o ofertă, formularul pornește de la valorile ei.
   const [price, setPrice] = useState(offer ? formatEther(offer.pricePerDay) : "0.01");
   const [maxDays, setMaxDays] = useState(offer ? String(offer.maxDays) : "7");
 
@@ -29,7 +27,6 @@ export default function ItemRow({ item, account, now, busy, nft, market, run }) 
     status = "Perioada s-a încheiat, banii așteaptă împărțirea";
   }
 
-  // Acceptăm și virgula ca separator zecimal: „0,01”.
   const priceInWei = () => parseEther(price.trim().replace(",", "."));
 
   async function list(event) {
